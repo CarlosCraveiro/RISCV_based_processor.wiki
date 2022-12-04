@@ -1,25 +1,91 @@
+
 # Control Unit
 
-## Introdution
+## Introduction
 
-As described before, the processor architecture is inspired on **RV32IC** standard, however, the project is working with 16 registers, 16-bit registers and 16-bit instructions, so the architecture indeed will work simillary to a **RV16IC** (*that doesn't exist at all*) with less instructions.
+As described before, the processor architecture is inspired on **RV32C** standard, however, the project is working with 8 registers, 16-bit registers and 16-bit modified instructions, so it is called **RV16Cm** (standing for RISC-V 16bits compact-modified set of instructions) -  it is important to mention this was conceived by the designers and we have no further notice of such a standard existing previously, but it is a nice way of adapting the RV standards for didactic purposes.
 
-## Instructions
-In this section the instructions supported by the Control Unit.
+## Instruction Formats
+Firstly, it is important to mention the RV32C instruction set, which inspires most of the conceived instruction set of RV16Cm. It is important to notice that the RV32C instructions are 16 bits wide(in accord with it's purpose of compact instructions) so, technically, the 16 bit architecture could be compatible with RV32C. As the state machine of this project was never intended to implement all instructions on RV32C for simplicity and other hardware reasons(for instance, the ALU was also chosen not to have floating point numbers), it was chosen to modify the RV32 instructions and create the so called RV16Cm. To visualize the modifications, the following tables containing both instructions sets.
 
-\begin{tabular}{|c|c|c|c|c|c|c|c|c|c|c|c|c|c|c|c|c|}
-    \hline
-    \multicolumn{16}{|c|}{Instruction bits} & Meaning \\
-    \hline
-    0 & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10 & 11 & 12 & 13 & 14 & 15 & \\
-    \hline
-    \multicolumn{2}{|c|}{Multi-Column} & Column 3 & & & & & & & & & & &  & & &\\
-    \hline
-    \multicolumn{2}{|c|}{00} & & & & & & & & & & &  & \multicolumn{3}{|c|}{010} & \\
-    \hline
-    Column 1 & a& a& a& & a& a & a & a & a & a & a & a & a & Column 2 & Column 3 & \\
-    \hline
-\end{tabular}
+// TABELA RV32C
+1. Table that describes RV32C instruction formats. Source: <https://www2.eecs.berkeley.edu/Pubs/TechRpts/2015/EECS-2015-209.pdf>
 
 
-## Registers
+| **Fields** | 3 bits  |  5 bits  |   3 bits   |   3 bits  | 2 bits |
+|    :---:   |  :---:  |  :---:   |    :---:   |    :---:  | :---: |
+|    CRm     | Funct3 |   00000   |   rd/rs1   |     rs2   |   op  |
+|    CIm     | Funct3 | Imm8[7:3] |   rd/rs1   | Imm8[2:0] |   op  |
+|    CLm     | Funct3 |Addr8[7:3] |     rd     | Addr8[2:0]|   op  |
+|    CSm     | Funct3 |Addr8[7:3] |     rs1    | Addr8[2:0]|   op  |
+|    CBm     | Funct3 |Addr11[7:3]|Addr11[10:8]|Addr11[2:0]|   op  |
+2. Table that describes RV16Cm instruction formats. Source: the authors
+
+It is important to point some main differences:
+* The RVC16m  uses only 5 instructions formats - CR(Compact-Register), CL(Compact-Load), CS(Compact-Store) and CB(Compact-Branch). So, naturally, RV16Cm instructions do not support Stack-Relative Store, unconditional branching with absolute values(jump) or wide immediates.
+* Not all the functions are implemented for each original instruction format - this can be easily visualized as CRm has a `Funct3` field and not `Funct4` (allowing less instructions then original CR)
+* The load, store and branch formats had their immediates renamed to adresses and have only one(load and store) or no register fields - which is exactly one less then original CL/CS/CB formats. This is because, for immediate-handling and insctruction implementation simplicity it is chosen to save, load and branch only based on **absolute adresses** - what will obviously have implications on register and memory acess which will be discussed on a later section.
+* The parts of the instruction do not vary in size through the instruction formats(notice that there are no merged cells) - bit 5(from right to left), for example, could be part of the 5 bit-field `rs2` for CR format or the 8-bit wide immediate `imm` for CIW on the original instruction formats. In RV16Cm, it is always part of a 3-bit field.
+
+These modifications all target a simpler and more didactic implementation of a RISCV inspired processor - being the last one perhaps the most important for didactic puporses.
+
+
+## Implemented Instructions
+As mentioned earlier, the modified instruction formats also are not implemented with allo original instructions - due to field changes, some instructions are not possible(CR cannot have all instructions because of `Funct3` insetad of `Funct4` for example), some lack of meaning and others are impossible because of other hardware limitations of the project(such as floating points). However, that does not mean that the only instructions possible are the ones implemented here, and there is definetly more room of adaptation for new instructions and states on the Finite State Machine. The 9 instructions here implemented are chosen for being some of the most basic ones and capable of doing basic operations - with the proper assembler, this machine can definetly implement some serious functionalities. The following sub-sections describe the implemented instructions
+
+### CRm format
+The Compact Register modified (CRm) format implements the 5 functions of the ALU operating on registers `rd` and `rs2` and being stores on `rd`. It's `op` field equals to 00 and the `Funct3` field distinguishes between the 5 different instructions. The following table describes all the fields and meaning of the instruction of CRm format.
+
+| **Instruction**| Operation | Funct3  | -------- |   rd/rs1   |   rs2  | Op |
+|    :---:   |    :---:    |  :---:  |  :---:   |    :---:   |    :---:  | :---: |
+|    add rd, rs2     | rd <- rd + rs2 |   000   |   00000   |     rd/rs1[2:0]   |  rs2[2:0]  | 00 |
+|    sub rd, rs2     | rd <- rd - rs2 | 001 |   00000    | rd/rs1[2:0] |   rs2[2:0]  | 00 |
+|    and rd, rs2    | rd <- rd AND rs2 | 010 |     00000      |rd/rs1[2:0]|   rs2[2:0]  | 00 |
+|    or rd, rs2     | rd <- rd OR rs2 | 011 |     00000     |rd/rs1[2:0]|   rs2[2:0]  | 00 | 
+|    slt rd, rs2    | rd <- rd SLT rs2 |101 |   00000 |rd/rs1[2:0]|   rs2[2:0]  | 00 |
+3. Table that describes the instructions of CRm format. Source: the authors
+
+Notice that:
+* The `Funct3` field of each operation is exactly the same that the ALU uses for representing such operations - meaning that no extra-Decoder for the ALU is needed
+* The choice to make the field `Funct3` instead of the original `Funct4` is not because of space - since there is 5 unused bits that could be used for this or to represent more registers if the architecture needed it - as mentioned earlier, the choice is made targeting **simplicity**
+
+### CIm Format
+The Compact Immediate modified (CIm) format implements the ALU functions operating over immediates. For the scope of this project, only one function is implemented(`addi`, which adds an immediate to a register and saves on the same register), making the processor itself function(the `addi` is specialy important for iterating) but without making it's implementation too redundant(the other 4 ALU operations are already implemented on registers). Its `op` field is 01 and the 8-bit immediate is signal-extended to fit the 16 bits and add to the register operand. The following table describes the fields and meaning of the sole instruction implemented for the CIm format
+| **Instruction**| Operation | Funct3  | Imm[7:3] |   rd/rs1   |   Imm[2:0]  | Op |
+|    :---:   |    :---:    |  :---:  |  :---:   |    :---:   |    :---:  | :---: |
+|    addi rd, Imm     | rd <- rd + s_ext(Imm) |   000   |   Imm[7:3]   |     rs1[2:0]   |  Imm[2:0]  | 01 |
+4. Table that describes the instructions of CIm format. Source: the authors
+
+## CLm Format 
+The Compact Load modified format implements the load instructions that get a data from memory onto a register. Again, the implementation has only one instruction - load word(`lw`) - that loads 4 bytes(a word) of data from an adress to a register. Its `op` field is 10(which is shares with the CSm instruction format - they differ in the `Funct3` field). The following table describes the fields and meaning of the load word instruction implemented for the CLm format:
+| **Instruction**| Operation | Funct3  | Addr[7:3] |   rd  |   Addr[2:0]  | Op |
+|    :---:   |    :---:    |  :---:  |  :---:   |    :---:   |    :---:  | :---: |
+|    lw rd,Addr     | rd <- M[Addr] |   000   |   Addr[7:3]   |     rd[2:0]   |  Addr[2:0]  | 10 |
+5. Table that describes the instructions of CLm format. Source: the authors
+
+## CSm format
+The Compact Save modified format implements the save instructions that saves a data from a register into memory. It also has only one instruction - save word(`sw`) - that saves 4 bytes of data from a register onto a memory adress. Its `op` field is also 10. The following table describes the fields and meaning of the save word instruction implemeted for the CSm format:
+| **Instruction**| Operation | Funct3  | Addr[7:3] |   rs1   |   Addr[2:0]  | Op |
+|    :---:   |    :---:    |  :---:  |  :---:   |    :---:   |    :---:  | :---: |
+|    sw rs1,Addr     |  M[Addr] <- rs1 |   001   |   Addr[7:3]   |     rs1[2:0]   |  Addr[2:0]  | 10 |
+6. Table that describes the instructions of CLm format. Source: the authors
+
+## CBm format
+The Compact Branch modified format implements the conditional branch instructions that jumps the `PC` to a given adress conditionally. In this case, once more because additional implementations would only and complexity and be redundant in didactic means, there is only one implementation. `bneqz`branches if the zero flag is false, which can be extensively used on logical loops, for example. Its `op` field is 11. The following table describes the fields and meaning of the branch if not equal zero instruction of CBm format:
+| **Instruction**| Operation | Funct3  | Addr[7:3] |   Addr[10:8]   |   Addr[2:0]  | Op |
+|    :---:   |    :---:    |  :---:  |  :---:   |    :---:   |    :---:  | :---: |
+|    bneqz Addr     | PC <- Addr if Zero==False |   000   |   Addr[7:3]   |     Addr[10:8]   |  Addr[2:0]  | 11 |
+7. Table that describes the instructions of CBm format. Source: the authors
+PS: The `PC` is a register named program counter and described on the registers section
+
+## Registers and Memory Acess
+
+
+## Finite State Machine
+### Truth Table
+### Table of States
+### Diagram
+
+
+## Overall comments
+
