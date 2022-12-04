@@ -133,10 +133,38 @@ The Compact Branch modified format implements the conditional branch instruction
 7. Table that describes the instructions of CBm format. Source: the authors
 PS: The `PC` is a register named program counter and described on the registers section
 
-## Registers and Memory Acess
+## Memory Acess
+This sub-section is used to describe the memory adresses that are acessed by the processor. First of all, the RAM is not implemented on FPGA and is used from externally(on the test benches, it is used the Altera RAM memory from the FPGA kit). The instructions section describe how many bits of adress each instruction format receives. Basically, the `lw` and `sw` instructions receive an adress of 8 bits, while the `bneqz` receives an adress of 11 bits. Mapping it to memory with some math:
+
+$$LSWAddr = (2^{8} - 1)_d = (255)_d = (00FF)_h$$
+
+$$BAddr = (2^11 - 1)_d = (2047)_d = (07FF)_h$$
+
+Where LSWAddr and BAddr correspond to the largest adress that the load/store and branch instructions can acess, respectively.
+This is a limitation due to the choice to acess adresses only with absolute values - because of this, the whole adress must fit onto the instruction and, with a reduced instruction of 16 bits, fewer adresses are acessible.
+
+So, basically, the **data memory** range is `0x000 - 0x0FF`, while the **program memory** range is `0x000 - 0x7FF`.
 
 
 ## Finite State Machine
+With every instruction properly documented, the control unit can be totally described as a finite state machine that will percurr all states needed to perfom the instructions - fetch, decode and execute. But since the processor is multi-cycle, one instruction may take more than one clock cycle to be executed - meaning that the finite state machine will no be as simple as 3 states. Firstly, it is important to list every single input and output that the Finite State Machine should control. On the main diagram of the processor it is possible to visualize all hardware attached to the control machine, thus all inputs and outputs it has to deal with. All that information is sumarized on the following table:
+
+| **Variable** | Input or Output | Number of bits | Meaning |
+|    :---:   |    :---:    |  :---:  |  :---:   |
+|      op   | Input |   2   |   It is the `op` field from the instruction   | 
+|      Funct3   | Input |  3   |   It is the `Funct3` field from th instruction   |        
+|      Zero   | Input |   1   |  It is the `Zero` flag from the ALU that indicates wheter the last result of it was 0    |         
+|     PCWrite   | Output |   1   |   Determines if the control unit should write to the PC - directly attached to the EN of the PC register   |         
+|      AdrSrc   | Output |   1   |  Controls a MUX to determine if the Adress to be inputted on the Memory should be readen from PC(0) or from the result from the `ResultSrc` MUX(1)   |         
+|      MemWrite   | Output |   1   |   Determines if the memory should be written - connected to `WriteEnable` of the memory   |         
+|      IRWrite   | Output |   1   |   Determines if the `Instruction Register` should be written to - connected to its enable   |        
+|      ResultSrc   | Output |   2   |   Controls a MUX that sends its result to the `PC`(as input) and to the MUX controlled by `AddrSrc`. The inputs of the MUX are a register that accumulates the result of ALU(`ALUOut`), another register that contains the readen data from memory(`Data`) and the direct result from the switching circuit of the ALU(`ALUResult`)   |         
+|      ALUControl   | Output |   3   |      |        
+|      ALUSrcB   | Output |   2   |      |        
+|      ALUSrcA   | Output |   2   |      |         
+|      ImmSrc   | Output |   2   |      |          
+|      RegWrite   | Output |   1   |      |          
+
 ### Truth Table
 ### Table of States
 ### Diagram
