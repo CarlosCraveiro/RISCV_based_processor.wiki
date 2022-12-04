@@ -154,19 +154,29 @@ With every instruction properly documented, the control unit can be totally desc
 |      op   | Input |   2   |   It is the `op` field from the instruction   | 
 |      Funct3   | Input |  3   |   It is the `Funct3` field from th instruction   |        
 |      Zero   | Input |   1   |  It is the `Zero` flag from the ALU that indicates wheter the last result of it was 0    |         
-|     PCWrite   | Output |   1   |   Determines if the control unit should write to the PC - directly attached to the EN of the PC register   |         
+|     PCUpdate   | Output |   1   |   Controls if the `PC` should be updated   |
+|    Branch   | Output |   1   |   Controls if it is a branch case   |         
 |      AdrSrc   | Output |   1   |  Controls a MUX to determine if the Adress to be inputted on the Memory should be readen from PC(0) or from the result from the `ResultSrc` MUX(1)   |         
 |      MemWrite   | Output |   1   |   Determines if the memory should be written - connected to `WriteEnable` of the memory   |         
 |      IRWrite   | Output |   1   |   Determines if the `Instruction Register` should be written to - connected to its enable   |        
 |      ResultSrc   | Output |   2   |   Controls a MUX that sends its result to the `PC`(as input) and to the MUX controlled by `AddrSrc`. The inputs of the MUX are a register that accumulates the result of ALU(`ALUOut`), another register that contains the readen data from memory(`Data`) and the direct result from the switching circuit of the ALU(`ALUResult`)   |         
-|      ALUControl   | Output |   3   |      |        
-|      ALUSrcB   | Output |   2   |      |        
-|      ALUSrcA   | Output |   2   |      |         
-|      ImmSrc   | Output |   2   |      |          
-|      RegWrite   | Output |   1   |      |          
+|      ALUControl   | Output |   3   |   Controls the ALU different operations   |        
+|      ALUSrcB   | Output |   2   |   Controls wheter the `SrcB` input of ALU will be the register that contains the output `RD2` of the register bank(00), the signal/zero extension from the Extend block(01), or a hardwired 2(10)   |        
+|      ALUSrcA   | Output |   2   |  Controls wheter the `SrcA` input of ALU will be the `PC`(00), a hardwired 0(01), or the register that contains the ouput `RD1` of the register bank    |         
+|      ImmSrc   | Output |   2   |   Controls the Extend module - stating if there sould be a signal or zero extension on the immediate, and where the immediate is placed on the instruction   |          
+|      RegWrite   | Output |   1   |   Controls the write on the register bank - connected to `WE3`   |          
+8. Table that contains every input and output of the finite state machine
 
-### Truth Table
+It is important to note that:
+* The `Funct3` field that selects the operation to be done on the ALU, as described earlier, has the same correspondence of operations as `ALUControl`, which means that in the instructions where it is used one will be directly connected to the other without any addiotinal decoder
+* The 0 and 2 hardwired to muxes controled by `ALUSrcA` and `ALUSrcB`, respectively, are used to increment PC
+* `PCUpdate` and `Branch` are not actually outputs of the control unit, but only from the finite state machine. Together, through a switching circuit, both compose `PCWrite`, which determines if the control unit should write to the PC and is directly attached to the EN of the PC register. The switching circuit that defines `PCWrite` is: $ PCWrite = (PCUpdate) OR (Branch AND Zero) $ 
+
 ### Table of States
+With all input variables of the control unit defined, the following table of states describe how each state should transition according to the inputs:
+### Truth Table
+With all control variables of the control unit defined, the following truth table describes how each state should behave
+
 ### Diagram
 
 
