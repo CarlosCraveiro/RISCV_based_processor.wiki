@@ -8,7 +8,62 @@ As described before, the processor architecture is inspired on **RV32C** standar
 ## Instruction Formats
 Firstly, it is important to mention the RV32C instruction set, which inspires most of the conceived instruction set of RV16Cm. It is important to notice that the RV32C instructions are 16 bits wide(in accord with it's purpose of compact instructions) so, technically, the 16 bit architecture could be compatible with RV32C. As the state machine of this project was never intended to implement all instructions on RV32C for simplicity and other hardware reasons(for instance, the ALU was also chosen not to have floating point numbers), it was chosen to modify the RV32 instructions and create the so called RV16Cm. To visualize the modifications, the following tables containing both instructions sets.
 
-// TABELA RV32C
+<table align="center">
+	<tr> <th>Format</th> <th>Meaning</th>  
+		<th>15</th><th>14</th><th>13</th>   
+		<th>12</th><th>11</th><th>10</th>   
+		<th>9</th><th>8</th><th>7</th>   
+		<th>6</th><th>5</th><th>4</th>   
+		<th>3</th><th>2</th><th>1</th>   
+		<th>0</th>   
+	</tr>
+	<tr> <td>CR</td> <td>Register</td>
+		<td colspan="4" align="center">funct4</td><td colspan="5" align="center">rd/rs1</td>
+		<td colspan="5" align="center">rs2</td><td colspan="2" align="center">op</td>
+	</tr>
+	<tr> <td>CI</td> <td>Immediate</td>
+		<td colspan="3" align="center">funct3</td><td colspan="1" align="center">imm</td>
+		<td colspan="5" align="center">rd/rs1</td>
+		<td colspan="5" align="center">imm</td>
+		<td colspan="2" align="center">op</td>
+	</tr>
+	<tr> <td>CSS</td> <td>Stack-relative Store</td>
+		<td colspan="3" align="center">funct3</td><td colspan="6" align="center">imm</td>
+		<td colspan="5" align="center">rs2</td>
+		<td colspan="2" align="center">op</td>
+	</tr>
+	<tr> <td>CIW</td> <td>Wide Immediate</td>
+		<td colspan="3" align="center">funct3</td><td colspan="8" align="center">imm</td>
+		<td colspan="3" align="center">rs2</td>
+		<td colspan="2" align="center">op</td>
+	</tr>
+	<tr> <td>CL</td> <td>Load</td>
+		<td colspan="3" align="center">funct3</td><td colspan="3" align="center">imm</td>
+		<td colspan="3" align="center">rs1</td>
+		<td colspan="2" align="center">imm</td>
+		<td colspan="3" align="center">rd</td>
+		<td colspan="2" align="center">op</td>
+	</tr>
+	<tr> <td>CS</td> <td>Store</td>
+		<td colspan="3" align="center">funct3</td><td colspan="3" align="center">imm</td>
+		<td colspan="3" align="center">rs1</td>
+		<td colspan="2" align="center">imm</td>
+		<td colspan="3" align="center">rs2</td>
+		<td colspan="2" align="center">op</td>
+	</tr>
+	<tr> <td>CB</td> <td>Branch</td>
+		<td colspan="3" align="center">funct3</td><td colspan="3" align="center">offset</td>
+		<td colspan="3" align="center">rs1</td>
+		<td colspan="5" align="center">offset</td>
+		<td colspan="2" align="center">op</td>
+	</tr>
+	<tr> <td>CJ</td> <td>Jump</td>
+		<td colspan="3" align="center">funct3</td>
+		<td colspan="11" align="center">jump target</td>
+		<td colspan="2" align="center">op</td>
+	</tr>
+</table>
+
 1. Table that describes RV32C instruction formats. Source: <https://www2.eecs.berkeley.edu/Pubs/TechRpts/2015/EECS-2015-209.pdf>
 
 
