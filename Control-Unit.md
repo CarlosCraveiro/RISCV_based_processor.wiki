@@ -182,86 +182,90 @@ With all input variables of the control unit defined, the following table of sta
         <th style="text-align: center">Next State</th>
     </tr>
     <tr>
-        <td style="text-align: center">(Fetch) 0000</td>
+        <td style="text-align: center">Fetch</td>
         <td style="text-align: center">dd</td>
         <td style="text-align: center">ddd</td>
-        <td style="text-align: center">(Decode) 0001</td>
+        <td style="text-align: center">Decode</td>
     </tr>
     <tr>
-        <td style="text-align: center" rowspan = "4">(Decode) 0001</td>
+        <td style="text-align: center" rowspan = "4">Decode</td>
         <td style="text-align: center">00</td>
         <td style="text-align: center">ddd</td>
-        <td style="text-align: center">(ExecuteR)0110</td>
+        <td style="text-align: center">ExecuteR</td>
     </tr>
     <tr>
         <td style="text-align: center">01</td>
         <td style="text-align: center">ddd</td>
-        <td style="text-align: center">(ALUWB) 1000</td>
+        <td style="text-align: center">ALUWB</td>
     </tr>
     <tr>
         <td style="text-align: center">10</td>
         <td style="text-align: center">ddd</td>
-        <td style="text-align: center">(MemAdr) 0010</td>
+        <td style="text-align: center">MemAdr</td>
     </tr>
     <tr>
         <td style="text-align: center">11</td>
         <td style="text-align: center">ddd</td>
-        <td style="text-align: center"> (BNEQZ) 1001</td>
+        <td style="text-align: center"> BNEQZ</td>
     </tr>
     <tr>
-        <td style="text-align: center" rowspan = "2" > (MemAdr) 0010</td>
+        <td style="text-align: center" rowspan = "2" > MemAdr</td>
         <td style="text-align: center">10</td>
         <td style="text-align: center">000</td>
-        <td style="text-align: center"> (MemRead) 0011</td>
+        <td style="text-align: center">MemRead</td>
     </tr>
     <tr>
         <td style="text-align: center">10</td>
         <td style="text-align: center">001</td>
-        <td style="text-align: center"> (MemWrite) 0101</td>
+        <td style="text-align: center"> MemWrite</td>
     </tr>
     <tr>
-        <td style="text-align: center"> (MemRead) 0011</td>
+        <td style="text-align: center"> MemRead</td>
         <td style="text-align: center">dd</td>
         <td style="text-align: center">ddd</td>
-        <td style="text-align: center"> (MemWB) 0100</td>
+        <td style="text-align: center"> MemWB</td>
     </tr>
     <tr>
-        <td style="text-align: center">(MemWB) 0100</td>
+        <td style="text-align: center">MemWB</td>
         <td style="text-align: center">dd</td>
         <td style="text-align: center">ddd</td>
-        <td style="text-align: center"> (Fetch) 0000</td>
+        <td style="text-align: center"> Fetch</td>
     </tr>
     <tr>
-        <td style="text-align: center">(Mem Write)0101</td>
+        <td style="text-align: center">Mem Write</td>
         <td style="text-align: center">dd</td>
         <td style="text-align: center">ddd</td>
-        <td style="text-align: center"> (Fetch) 0000</td>
+        <td style="text-align: center"> Fetch</td>
     </tr>
     <tr>
-        <td style="text-align: center"> (ExecuteR) 0110</td>
+        <td style="text-align: center"> ExecuteR</td>
         <td style="text-align: center">dd</td>
         <td style="text-align: center">ddd</td>
-        <td style="text-align: center"> (ALUWB) 0111</td>
+        <td style="text-align: center">ALUWB</td>
     </tr>
     <tr>
-        <td style="text-align: center"> (ALUWB) 0111</td>
+        <td style="text-align: center">ALUWB</td>
         <td style="text-align: center">dd</td>
         <td style="text-align: center">ddd</td>
-        <td style="text-align: center"> (Fetch) 0000</td>
+        <td style="text-align: center">Fetch</td>
     </tr>
     <tr>
-        <td style="text-align: center"> (ExecuteI) 1000</td>
+        <td style="text-align: center">ExecuteI</td>
         <td style="text-align: center">dd</td>
         <td style="text-align: center">ddd</td>
-        <td style="text-align: center"> (ALUWB) 0111</td>
+        <td style="text-align: center">ALUWB</td>
     </tr>
     <tr>
-        <td style="text-align: center"> (BNEQZ) 1001</td>
+        <td style="text-align: center">BNEQZ</td>
         <td style="text-align: center">dd</td>
         <td style="text-align: center">ddd</td>
-        <td style="text-align: center"> (Fetch) 0000</td>
+        <td style="text-align: center"> Fetch</td>
     </tr>
 </table>
+9. Table of States of the control unit
+
+
+
 
 
 ### Truth Table
@@ -288,7 +292,7 @@ With all control variables of the control unit defined, the following truth tabl
         <th style="text-align: center">PCUpdate</th>
     </tr>
     <tr>
-        <th style="text-align: center">(Fetch) 0000 </th>
+        <th style="text-align: center">Fetch</th>
         <td style="text-align: center">0</td>
         <td style="text-align: center">1</td>
         <td style="text-align: center">0</td>
@@ -302,7 +306,7 @@ With all control variables of the control unit defined, the following truth tabl
         <td style="text-align: center">0</td>
     </tr>
     <tr>
-        <th style="text-align: center">(Decode) 0001</th>
+        <th style="text-align: center">Decode</th>
         <td style="text-align: center">0</td>
         <td style="text-align: center">0</td>
         <td style="text-align: center">d</td>
@@ -316,7 +320,7 @@ With all control variables of the control unit defined, the following truth tabl
         <td style="text-align: center">0</td>
     </tr>
     <tr>
-        <th style="text-align: center"> (Mem Adr) 0010</th>
+        <th style="text-align: center">Mem Adr</th>
         <td style="text-align: center">0</td>
         <td style="text-align: center">0</td>
         <td style="text-align: center">d</td>
@@ -330,7 +334,7 @@ With all control variables of the control unit defined, the following truth tabl
         <td style="text-align: center">0</td>
     </tr>
     <tr>
-        <th style="text-align: center">(Mem Read) 0011</th>
+        <th style="text-align: center">Mem Read</th>
         <td style="text-align: center">0</td>
         <td style="text-align: center">0</td>
         <td style="text-align: center">1</td>
@@ -344,7 +348,7 @@ With all control variables of the control unit defined, the following truth tabl
         <td style="text-align: center">0</td>
     </tr>
     <tr>
-        <th style="text-align: center">(Mem WB) 0100</th>
+        <th style="text-align: center">Mem WB</th>
         <td style="text-align: center">0</td>
         <td style="text-align: center">0</td>
         <td style="text-align: center">d</td>
@@ -358,7 +362,7 @@ With all control variables of the control unit defined, the following truth tabl
         <td style="text-align: center">1</td>
     </tr>
     <tr>
-        <th style="text-align: center"> (Mem Write) 0101</th>
+        <th style="text-align: center">Mem Write</th>
         <td style="text-align: center">0</td>
         <td style="text-align: center">0</td>
         <td style="text-align: center">1</td>
@@ -372,7 +376,7 @@ With all control variables of the control unit defined, the following truth tabl
         <td style="text-align: center">0</td>
     </tr>
     <tr>
-        <th style="text-align: center"> (Execute R) 0110</th>
+        <th style="text-align: center">ExecuteR</th>
         <td style="text-align: center">0</td>
         <td style="text-align: center">0</td>
         <td style="text-align: center">d</td>
@@ -386,7 +390,7 @@ With all control variables of the control unit defined, the following truth tabl
         <td style="text-align: center">0</td>
     </tr>
     <tr>
-        <th style="text-align: center"> (ALU WB) 0111</th>
+        <th style="text-align: center">ALU WB</th>
         <td style="text-align: center">0</td>
         <td style="text-align: center">0</td>
         <td style="text-align: center">d</td>
@@ -400,7 +404,7 @@ With all control variables of the control unit defined, the following truth tabl
         <td style="text-align: center">1</td>
     </tr>
     <tr>
-        <th style="text-align: center">(Execute I) 1000</th>
+        <th style="text-align: center">Execute I</th>
         <td style="text-align: center">0</td>
         <td style="text-align: center">0</td>
         <td style="text-align: center">d</td>
@@ -414,7 +418,7 @@ With all control variables of the control unit defined, the following truth tabl
         <td style="text-align: center">0</td>
     </tr>
     <tr>
-        <th style="text-align: center">(BNEZ) 1001</th>
+        <th style="text-align: center">BNEZ</th>
         <td style="text-align: center"> not(ZF) </td>
         <td style="text-align: center">0</td>
         <td style="text-align: center">d</td>
@@ -441,8 +445,42 @@ pc_write = pc_update or (~zero_flag and (curr_state == `BNEZ));
 
 As described, the switching circuit is outside the FSM(described on `CU_main_decoder.v`) and put in directly in the control unit, and it does not use a branch signal, only the `curr_state` signal. It is also important to note that this snippet is taken from inside an always block, which on the Verilog sintax guarantees that is executed only on the positive edge of the clock signal.
 
+Another important thing to mention is that it can be analyzed that there are many dont-care terms on the truth table - this indicates that many parts of the processor are not being used on many states, meaning that multiple states could easily be processed simultanously. That is, this feature of dont-care terms suggests that the processor's speed would improve a lot with an eventual future pipelining implementation.
+
 ### Diagram
+```mermaid
+flowchart TB
+
+Fetch((______FETCH______<br> AdrSrc = 0 <br> IRWrite <br> ALUSrcA = 00 <br> ALUSrcB = 10 <br> ALUControl = 000 <br> ResultSrc = 10 <br> PCUpdate)) --> Decode((DECODE))
 
 
+Decode --> |"op = 10 (CLm OR CLs)"|MemAdr((MemAdr <br> ALUSrcA = 01 <br> ALUSrcB = 01 <br> ALUControl = 000))
+
+Decode -->|"op = 00 (CRm)"| ExecuteR((ExecuteR <br> ALUSrcA = 10 <br> ALUSrcB = 00 <br> ALUControl = funct3))
+
+Decode -->|"op = 01 (CIm)"| ExecuteI((ExecuteI <br> ALUSrcA = 10 <br> ALUSrcB = 01 <br> ALUControl = funct3))
+
+Decode -->|"op = 11 (CBm)"| BNEQZ((BNEQZ <br> ALUSrcA = 01 <br> ALUSrcB = 01 <br> ResultSrc = 10 <br> ALUControl = 000 <br> Branch))
+
+MemAdr --> |"funct3 = 000 (CLm)"|MemRead((MemRead <br> ResultSrc = 00 <br> AdrSrc = 1))
+
+MemAdr --> |"funct3 = 001 (CSm)"|MemWrite((MemWrite <br> ResultSrc = 00 <br> AdrSrc = 1 <br> MemWrite))
+
+MemRead --> MemWB((MemWB <br> ResultSrc = 01 <br> RegWrite))
+
+ExecuteR & ExecuteI --> ALUWB((ALUWB <br> ResultSrc = 00 <br> RegWrite))
+
+MemWB & MemWrite & ALUWB & BNEQZ --> Fetch
+
+
+
+
+
+
+
+
+
+
+```
 ## Overall comments
 
