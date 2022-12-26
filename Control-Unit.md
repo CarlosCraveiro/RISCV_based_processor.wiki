@@ -174,8 +174,272 @@ It is important to note that:
 
 ### Table of States
 With all input variables of the control unit defined, the following table of states describe how each state should transition according to the inputs:
+<table align="center">
+    <tr>
+        <th style="text-align: center">Current State</th>
+        <th style="text-align: center">OP Field</th>
+        <th style="text-align: center">Func Field</th>
+        <th style="text-align: center">Next State</th>
+    </tr>
+    <tr>
+        <td style="text-align: center">(Fetch) 0000</td>
+        <td style="text-align: center">dd</td>
+        <td style="text-align: center">ddd</td>
+        <td style="text-align: center">(Decode) 0001</td>
+    </tr>
+    <tr>
+        <td style="text-align: center" rowspan = "4">(Decode) 0001</td>
+        <td style="text-align: center">00</td>
+        <td style="text-align: center">ddd</td>
+        <td style="text-align: center">(ExecuteR)0110</td>
+    </tr>
+    <tr>
+        <td style="text-align: center">01</td>
+        <td style="text-align: center">ddd</td>
+        <td style="text-align: center">(ALUWB) 1000</td>
+    </tr>
+    <tr>
+        <td style="text-align: center">10</td>
+        <td style="text-align: center">ddd</td>
+        <td style="text-align: center">(MemAdr) 0010</td>
+    </tr>
+    <tr>
+        <td style="text-align: center">11</td>
+        <td style="text-align: center">ddd</td>
+        <td style="text-align: center"> (BNEQZ) 1001</td>
+    </tr>
+    <tr>
+        <td style="text-align: center" rowspan = "2" > (MemAdr) 0010</td>
+        <td style="text-align: center">10</td>
+        <td style="text-align: center">000</td>
+        <td style="text-align: center"> (MemRead) 0011</td>
+    </tr>
+    <tr>
+        <td style="text-align: center">10</td>
+        <td style="text-align: center">001</td>
+        <td style="text-align: center"> (MemWrite) 0101</td>
+    </tr>
+    <tr>
+        <td style="text-align: center"> (MemRead) 0011</td>
+        <td style="text-align: center">dd</td>
+        <td style="text-align: center">ddd</td>
+        <td style="text-align: center"> (MemWB) 0100</td>
+    </tr>
+    <tr>
+        <td style="text-align: center">(MemWB) 0100</td>
+        <td style="text-align: center">dd</td>
+        <td style="text-align: center">ddd</td>
+        <td style="text-align: center"> (Fetch) 0000</td>
+    </tr>
+    <tr>
+        <td style="text-align: center">(Mem Write)0101</td>
+        <td style="text-align: center">dd</td>
+        <td style="text-align: center">ddd</td>
+        <td style="text-align: center"> (Fetch) 0000</td>
+    </tr>
+    <tr>
+        <td style="text-align: center"> (ExecuteR) 0110</td>
+        <td style="text-align: center">dd</td>
+        <td style="text-align: center">ddd</td>
+        <td style="text-align: center"> (ALUWB) 0111</td>
+    </tr>
+    <tr>
+        <td style="text-align: center"> (ALUWB) 0111</td>
+        <td style="text-align: center">dd</td>
+        <td style="text-align: center">ddd</td>
+        <td style="text-align: center"> (Fetch) 0000</td>
+    </tr>
+    <tr>
+        <td style="text-align: center"> (ExecuteI) 1000</td>
+        <td style="text-align: center">dd</td>
+        <td style="text-align: center">ddd</td>
+        <td style="text-align: center"> (ALUWB) 0111</td>
+    </tr>
+    <tr>
+        <td style="text-align: center"> (BNEQZ) 1001</td>
+        <td style="text-align: center">dd</td>
+        <td style="text-align: center">ddd</td>
+        <td style="text-align: center"> (Fetch) 0000</td>
+    </tr>
+</table>
+
+
 ### Truth Table
 With all control variables of the control unit defined, the following truth table describes how each state should behave
+
+
+<table align="center">
+    <tr>
+        <th> </th> 
+        <th style="text-align: center" colspan="2" >PC Write</th>
+        <th style="text-align: center" rowspan="2" >Addr Src</th>
+        <th style="text-align: center" rowspan="2">Mem Write</th>
+        <th style="text-align: center" rowspan="2">IR Write</th>
+        <th style="text-align: center" rowspan="2">Result Src</th>
+        <th style="text-align: center" rowspan="2" >ALU Control </th>
+        <th style="text-align: center" rowspan="2" >ALU Src B</th>
+        <th style="text-align: center" rowspan="2" >ALU Src A</th>
+        <th style="text-align: center" rowspan="2" >Imm Src</th>
+        <th style="text-align: center" rowspan="2" >Reg Write</th>
+    </tr>
+    <tr>
+        <th> </th> 
+        <th style="text-align: center">Branch</th>
+        <th style="text-align: center">PCUpdate</th>
+    </tr>
+    <tr>
+        <th style="text-align: center">(Fetch) 0000 </th>
+        <td style="text-align: center">0</td>
+        <td style="text-align: center">1</td>
+        <td style="text-align: center">0</td>
+        <td style="text-align: center">0</td>
+        <td style="text-align: center">1</td>
+        <td style="text-align: center">10</td>
+        <td style="text-align: center">000</td>
+        <td style="text-align: center">10</td>
+        <td style="text-align: center">00</td>
+        <td style="text-align: center">dd</td>
+        <td style="text-align: center">0</td>
+    </tr>
+    <tr>
+        <th style="text-align: center">(Decode) 0001</th>
+        <td style="text-align: center">0</td>
+        <td style="text-align: center">0</td>
+        <td style="text-align: center">d</td>
+        <td style="text-align: center">0</td>
+        <td style="text-align: center">0</td>
+        <td style="text-align: center">dd</td>
+        <td style="text-align: center">ddd</td>
+        <td style="text-align: center">dd</td>
+        <td style="text-align: center">dd</td>
+        <td style="text-align: center">dd</td>
+        <td style="text-align: center">0</td>
+    </tr>
+    <tr>
+        <th style="text-align: center"> (Mem Adr) 0010</th>
+        <td style="text-align: center">0</td>
+        <td style="text-align: center">0</td>
+        <td style="text-align: center">d</td>
+        <td style="text-align: center">0</td>
+        <td style="text-align: center">0</td>
+        <td style="text-align: center">dd</td>
+        <td style="text-align: center">000</td>
+        <td style="text-align: center">01</td>
+        <td style="text-align: center">01</td>
+        <td style="text-align: center">01</td>
+        <td style="text-align: center">0</td>
+    </tr>
+    <tr>
+        <th style="text-align: center">(Mem Read) 0011</th>
+        <td style="text-align: center">0</td>
+        <td style="text-align: center">0</td>
+        <td style="text-align: center">1</td>
+        <td style="text-align: center">0</td>
+        <td style="text-align: center">0</td>
+        <td style="text-align: center">00</td>
+        <td style="text-align: center">ddd</td>
+        <td style="text-align: center">dd</td>
+        <td style="text-align: center">dd</td>
+        <td style="text-align: center">dd</td>
+        <td style="text-align: center">0</td>
+    </tr>
+    <tr>
+        <th style="text-align: center">(Mem WB) 0100</th>
+        <td style="text-align: center">0</td>
+        <td style="text-align: center">0</td>
+        <td style="text-align: center">d</td>
+        <td style="text-align: center">0</td>
+        <td style="text-align: center">0</td>
+        <td style="text-align: center">01</td>
+        <td style="text-align: center">ddd</td>
+        <td style="text-align: center">dd</td>
+        <td style="text-align: center">dd</td>
+        <td style="text-align: center">dd</td>
+        <td style="text-align: center">1</td>
+    </tr>
+    <tr>
+        <th style="text-align: center"> (Mem Write) 0101</th>
+        <td style="text-align: center">0</td>
+        <td style="text-align: center">0</td>
+        <td style="text-align: center">1</td>
+        <td style="text-align: center">1</td>
+        <td style="text-align: center">0</td>
+        <td style="text-align: center">00</td>
+        <td style="text-align: center">ddd</td>
+        <td style="text-align: center">dd</td>
+        <td style="text-align: center">dd</td>
+        <td style="text-align: center">dd</td>
+        <td style="text-align: center">0</td>
+    </tr>
+    <tr>
+        <th style="text-align: center"> (Execute R) 0110</th>
+        <td style="text-align: center">0</td>
+        <td style="text-align: center">0</td>
+        <td style="text-align: center">d</td>
+        <td style="text-align: center">0</td>
+        <td style="text-align: center">0</td>
+        <td style="text-align: center">dd</td>
+        <td style="text-align: center"> funct3 </td>
+        <td style="text-align: center">00</td>
+        <td style="text-align: center">10</td>
+        <td style="text-align: center">dd</td>
+        <td style="text-align: center">0</td>
+    </tr>
+    <tr>
+        <th style="text-align: center"> (ALU WB) 0111</th>
+        <td style="text-align: center">0</td>
+        <td style="text-align: center">0</td>
+        <td style="text-align: center">d</td>
+        <td style="text-align: center">0</td>
+        <td style="text-align: center">0</td>
+        <td style="text-align: center">00</td>
+        <td style="text-align: center"> funct3 </td>
+        <td style="text-align: center">dd</td>
+        <td style="text-align: center">dd</td>
+        <td style="text-align: center">dd</td>
+        <td style="text-align: center">1</td>
+    </tr>
+    <tr>
+        <th style="text-align: center">(Execute I) 1000</th>
+        <td style="text-align: center">0</td>
+        <td style="text-align: center">0</td>
+        <td style="text-align: center">d</td>
+        <td style="text-align: center">0</td>
+        <td style="text-align: center">0</td>
+        <td style="text-align: center">dd</td>
+        <td style="text-align: center"> funct3 </td>
+        <td style="text-align: center">01</td>
+        <td style="text-align: center">10</td>
+        <td style="text-align: center">00</td>
+        <td style="text-align: center">0</td>
+    </tr>
+    <tr>
+        <th style="text-align: center">(BNEZ) 1001</th>
+        <td style="text-align: center"> not(ZF) </td>
+        <td style="text-align: center">0</td>
+        <td style="text-align: center">d</td>
+        <td style="text-align: center">0</td>
+        <td style="text-align: center">0</td>
+        <td style="text-align: center">10</td>
+        <td style="text-align: center">000</td>
+        <td style="text-align: center">01</td>
+        <td style="text-align: center">01</td>
+        <td style="text-align: center">11</td>
+        <td style="text-align: center">0</td>
+    </tr>
+</table>
+10. Truth Table of the control unit
+
+
+The truth table shown allows a classification of the finite state machine(FSM) that composes the control unit: the table shows that the outputs depend only upon the current state, not upon the inputs - which means the FSM is a Moore Machine. There are 2 clear exceptions that would make this classification invalid: on **ExecuteR**, **ALUWB**, **ExecuteI** states, the `ALUControl` signal is related to `Funct3` input from the instruction, and on **BNEQZ** state, the `Branch` signal is related to `ZF` input from ALU. Instead of reclassifying the FSM as a Mealy Machine - what would be a more general case, but could make the implementation less modular if it is made based on this idea - it is chosen to isolate those outputs from the FSM. 
+
+So, basically, the `ALUControl` output comes from a separate decoder that uses the `Funct3` field in it, while the `Branch` output is not implemented, in such a way that there is a switching circuit that uses the current state, instead of a `Branch` output(this is logically equivalent to an implicit `Branch` output set as always 1 on the Truth Table). To clarify, the code snippet that sets the `PC_Write` (located on `control_unit.v`) is:
+ 
+```
+pc_write = pc_update or (~zero_flag and (curr_state == `BNEZ));
+```
+
+As described, the switching circuit is outside the FSM(described on `CU_main_decoder.v`) and put in directly in the control unit, and it does not use a branch signal, only the `curr_state` signal. It is also important to note that this snippet is taken from inside an always block, which on the Verilog sintax guarantees that is executed only on the positive edge of the clock signal.
 
 ### Diagram
 
