@@ -85,6 +85,7 @@ It is important to point some main differences:
 These modifications all target a simpler and more didactic implementation of a RISCV inspired processor - being the last one perhaps the most important for didactic puporses.
 
 
+
 ## Implemented Instructions
 As mentioned earlier, the modified instruction formats also are not implemented with allo original instructions - due to field changes, some instructions are not possible(CR cannot have all instructions because of `Funct3` insetad of `Funct4` for example), some lack of meaning and others are impossible because of other hardware limitations of the project(such as floating points). However, that does not mean that the only instructions possible are the ones implemented here, and there is definetly more room of adaptation for new instructions and states on the Finite State Machine. The 9 instructions here implemented are chosen for being some of the most basic ones and capable of doing basic operations - with the proper assembler, this machine can definetly implement some serious functionalities. The following sub-sections describe the implemented instructions
 
@@ -111,21 +112,21 @@ The Compact Immediate modified (CIm) format implements the ALU functions operati
 |    addi rd, Imm     | rd <- rd + s_ext(Imm) |   000   |   Imm[7:3]   |     rs1[2:0]   |  Imm[2:0]  | 01 |
 4. Table that describes the instructions of CIm format. Source: the authors
 
-## CLm Format 
+### CLm Format 
 The Compact Load modified format implements the load instructions that get a data from memory onto a register. Again, the implementation has only one instruction - load word(`lw`) - that loads 4 bytes(a word) of data from an adress to a register. Its `op` field is 10(which is shares with the CSm instruction format - they differ in the `Funct3` field). The following table describes the fields and meaning of the load word instruction implemented for the CLm format:
 | **Instruction**| Operation | Funct3  | Addr[7:3] |   rd  |   Addr[2:0]  | Op |
 |    :---:   |    :---:    |  :---:  |  :---:   |    :---:   |    :---:  | :---: |
 |    lw rd,Addr     | rd <- M[Addr] |   000   |   Addr[7:3]   |     rd[2:0]   |  Addr[2:0]  | 10 |
 5. Table that describes the instructions of CLm format. Source: the authors
 
-## CSm format
+### CSm format
 The Compact Save modified format implements the save instructions that saves a data from a register into memory. It also has only one instruction - save word(`sw`) - that saves 4 bytes of data from a register onto a memory adress. Its `op` field is also 10. The following table describes the fields and meaning of the save word instruction implemeted for the CSm format:
 | **Instruction**| Operation | Funct3  | Addr[7:3] |   rs1   |   Addr[2:0]  | Op |
 |    :---:   |    :---:    |  :---:  |  :---:   |    :---:   |    :---:  | :---: |
 |    sw rs1,Addr     |  M[Addr] <- rs1 |   001   |   Addr[7:3]   |     rs1[2:0]   |  Addr[2:0]  | 10 |
 6. Table that describes the instructions of CLm format. Source: the authors
 
-## CBm format
+### CBm format
 The Compact Branch modified format implements the conditional branch instructions that jumps the `PC` to a given adress conditionally. In this case, once more because additional implementations would only and complexity and be redundant in didactic means, there is only one implementation. `bneqz`branches if the zero flag is false, which can be extensively used on logical loops, for example. Its `op` field is 11. The following table describes the fields and meaning of the branch if not equal zero instruction of CBm format:
 | **Instruction**| Operation | Funct3  | Addr[7:3] |   Addr[10:8]   |   Addr[2:0]  | Op |
 |    :---:   |    :---:    |  :---:  |  :---:   |    :---:   |    :---:  | :---: |
@@ -146,8 +147,77 @@ This is a limitation due to the choice to acess adresses only with absolute valu
 So, basically, the **data memory** range is `0x000 - 0x0FF`, while the **program memory** range is `0x000 - 0x7FF`.
 
 
+
+## Overall architecture comments
+Since the architecture is based on, but not exactly, RISC-V, it is important to point clearly the adaptations made on RV16Cm:
+<table>
+<thead>
+  <tr>
+    <th></th>
+    <th>RV32C</th>
+    <th>RV16Cm</th>
+  </tr>
+</thead>
+<tbody>
+  <tr>
+    <td>Data bus</td>
+    <td>32 bits</td>
+    <td>16 bits</td>
+  </tr>
+  <tr>
+    <td>Instruction Size</td>
+    <td>32 bits</td>
+    <td>16 bits</td>
+  </tr>
+  <tr>
+    <td>Register size</td>
+    <td>32 bits</td>
+    <td>16 bits</td>
+  </tr>
+  <tr>
+    <td>Number of registers</td>
+    <td>16</td>
+    <td>8</td>
+  </tr>
+  <tr>
+    <td rowspan="2">Register instructions</td>
+    <td>2 registers</td>
+    <td>2 registers</td>
+  </tr>
+  <tr>
+    <td>rd &lt;- rd op rs</td>
+    <td>rd &lt;- rd op rs</td>
+  </tr>
+  <tr>
+    <td>Load instructions</td>
+    <td>rt &lt;- M[rs + sign_ext(imm)]</td>
+    <td>rd &lt;- M[imm]</td>
+  </tr>
+  <tr>
+    <td>Store instructions</td>
+    <td>M[rs + sign_ext(imm)] &lt;- rt</td>
+    <td>M[imm] -&lt; rd</td>
+  </tr>
+  <tr>
+    <td rowspan="3">Branch instructions</td>
+    <td>U/J type</td>
+    <td>J type</td>
+  </tr>
+  <tr>
+    <td>bneq rs,rt, label</td>
+    <td>bneqz label</td>
+  </tr>
+  <tr>
+    <td>if rs != rt, PC &lt;- PC + sign_ext(label)</td>
+    <td>if ZF=0, PC &lt;- label</td>
+  </tr>
+</tbody>
+</table>
+8. Table that points the main differences and adaptations of RV16Cm compared to RV32C
+
+
 ## Finite State Machine
-With every instruction properly documented, the control unit can be totally described as a finite state machine that will percurr all states needed to perfom the instructions - fetch, decode and execute. But since the processor is multi-cycle, one instruction may take more than one clock cycle to be executed - meaning that the finite state machine will no be as simple as 3 states. Firstly, it is important to list every single input and output that the Finite State Machine should control. On the main diagram of the processor it is possible to visualize all hardware attached to the control machine, thus all inputs and outputs it has to deal with. All that information is sumarized on the following table:
+With every instruction properly documented, the control unit can be totally described as a finite state machine(FSM) that will percurr all states needed to perfom the instructions - fetch, decode and execute. But since the processor is multi-cycle, one instruction may take more than one clock cycle to be executed - meaning that the FSM will not be as simple as 3 states. Firstly, it is important to list every single input and output that the FSM should control. On the main diagram of the processor it is possible to visualize all hardware attached to the control machine, thus all inputs and outputs it has to deal with. All that information is sumarized on the following table:
 
 | **Variable** | Input or Output | Number of bits | Meaning |
 |    :---:   |    :---:    |  :---:  |  :---:   |
@@ -165,108 +235,29 @@ With every instruction properly documented, the control unit can be totally desc
 |      ALUSrcA   | Output |   2   |  Controls wheter the `SrcA` input of ALU will be the `PC`(00), a hardwired 0(01), or the register that contains the ouput `RD1` of the register bank    |         
 |      ImmSrc   | Output |   2   |   Controls the Extend module - stating if there sould be a signal or zero extension on the immediate, and where the immediate is placed on the instruction   |          
 |      RegWrite   | Output |   1   |   Controls the write on the register bank - connected to `WE3`   |          
-8. Table that contains every input and output of the finite state machine
+9. Table that contains every input and output of the finite state machine
 
 It is important to note that:
 * The `Funct3` field that selects the operation to be done on the ALU, as described earlier, has the same correspondence of operations as `ALUControl`, which means that in the instructions where it is used one will be directly connected to the other without any addiotinal decoder
 * The 0 and 2 hardwired to muxes controled by `ALUSrcA` and `ALUSrcB`, respectively, are used to increment PC
 * `PCUpdate` and `Branch` are not actually outputs of the control unit, but only from the finite state machine. Together, through a switching circuit, both compose `PCWrite`, which determines if the control unit should write to the PC and is directly attached to the EN of the PC register. The switching circuit that defines `PCWrite` is: $ PCWrite = (PCUpdate) OR (Branch AND Zero) $ 
 
-### Table of States
-With all input variables of the control unit defined, the following table of states describe how each state should transition according to the inputs:
-<table align="center">
-    <tr>
-        <th style="text-align: center">Current State</th>
-        <th style="text-align: center">OP Field</th>
-        <th style="text-align: center">Func Field</th>
-        <th style="text-align: center">Next State</th>
-    </tr>
-    <tr>
-        <td style="text-align: center">Fetch</td>
-        <td style="text-align: center">dd</td>
-        <td style="text-align: center">ddd</td>
-        <td style="text-align: center">Decode</td>
-    </tr>
-    <tr>
-        <td style="text-align: center" rowspan = "4">Decode</td>
-        <td style="text-align: center">00</td>
-        <td style="text-align: center">ddd</td>
-        <td style="text-align: center">ExecuteR</td>
-    </tr>
-    <tr>
-        <td style="text-align: center">01</td>
-        <td style="text-align: center">ddd</td>
-        <td style="text-align: center">ALUWB</td>
-    </tr>
-    <tr>
-        <td style="text-align: center">10</td>
-        <td style="text-align: center">ddd</td>
-        <td style="text-align: center">MemAdr</td>
-    </tr>
-    <tr>
-        <td style="text-align: center">11</td>
-        <td style="text-align: center">ddd</td>
-        <td style="text-align: center"> BNEQZ</td>
-    </tr>
-    <tr>
-        <td style="text-align: center" rowspan = "2" > MemAdr</td>
-        <td style="text-align: center">10</td>
-        <td style="text-align: center">000</td>
-        <td style="text-align: center">MemRead</td>
-    </tr>
-    <tr>
-        <td style="text-align: center">10</td>
-        <td style="text-align: center">001</td>
-        <td style="text-align: center"> MemWrite</td>
-    </tr>
-    <tr>
-        <td style="text-align: center"> MemRead</td>
-        <td style="text-align: center">dd</td>
-        <td style="text-align: center">ddd</td>
-        <td style="text-align: center"> MemWB</td>
-    </tr>
-    <tr>
-        <td style="text-align: center">MemWB</td>
-        <td style="text-align: center">dd</td>
-        <td style="text-align: center">ddd</td>
-        <td style="text-align: center"> Fetch</td>
-    </tr>
-    <tr>
-        <td style="text-align: center">Mem Write</td>
-        <td style="text-align: center">dd</td>
-        <td style="text-align: center">ddd</td>
-        <td style="text-align: center"> Fetch</td>
-    </tr>
-    <tr>
-        <td style="text-align: center"> ExecuteR</td>
-        <td style="text-align: center">dd</td>
-        <td style="text-align: center">ddd</td>
-        <td style="text-align: center">ALUWB</td>
-    </tr>
-    <tr>
-        <td style="text-align: center">ALUWB</td>
-        <td style="text-align: center">dd</td>
-        <td style="text-align: center">ddd</td>
-        <td style="text-align: center">Fetch</td>
-    </tr>
-    <tr>
-        <td style="text-align: center">ExecuteI</td>
-        <td style="text-align: center">dd</td>
-        <td style="text-align: center">ddd</td>
-        <td style="text-align: center">ALUWB</td>
-    </tr>
-    <tr>
-        <td style="text-align: center">BNEQZ</td>
-        <td style="text-align: center">dd</td>
-        <td style="text-align: center">ddd</td>
-        <td style="text-align: center"> Fetch</td>
-    </tr>
-</table>
-9. Table of States of the control unit
 
+Secondly, it is as important to list all states conceived for the FSM:
 
-
-
+| State name | State function                                                                                                                                |
+|------------|-----------------------------------------------------------------------------------------------------------------------------------------------|
+| Fetch      | Fetches the next instruction of PC and increments PC                                                                                          |
+| Decode     | Decodes the instruction and jumps to the according state                                                                                      |
+| MemAdr     | Gets the memory adress from a instruction by parsing it on immediate module and summing wiht 0 on ALU                                         |
+| MemRead    | Uses the ALUOut register(with previous adress result) to read an adress from memory                                                           |
+| MemWB      | Writes the readen data form memory back to register file on the according register                                                            |
+| MemWrite   | Acesses the adress at ALUOut and writes it with RD1 register(one of two possible simultaneous read-registers from regbank) from register bank |
+| ExecuteR   | Executes a CRm format by operating on the right registers on register bank and making the correspondent operation on ALU                      |
+| ALUWB      | Writes the ALU result back to register bank                                                                                                   |
+| ExecuteI   | Executes a CIm format  by parsing correclty the immediates on immediate module and making the correspondent operation on ALU                  |
+| BNEQZ      | Parses the immediate accordingly on the immediate module, sums it with 0 on the ALU and places the result on PC to branch                     |
+10. Table that describes the states of the FSM
 
 ### Truth Table
 With all control variables of the control unit defined, the following truth table describes how each state should behave
@@ -432,7 +423,7 @@ With all control variables of the control unit defined, the following truth tabl
         <td style="text-align: center">0</td>
     </tr>
 </table>
-10. Truth Table of the control unit
+11. Truth Table of the control unit
 
 
 The truth table shown allows a classification of the finite state machine(FSM) that composes the control unit: the table shows that the outputs depend only upon the current state, not upon the inputs - which means the FSM is a Moore Machine. There are 2 clear exceptions that would make this classification invalid: on **ExecuteR**, **ALUWB**, **ExecuteI** states, the `ALUControl` signal is related to `Funct3` input from the instruction, and on **BNEQZ** state, the `Branch` signal is related to `ZF` input from ALU. Instead of reclassifying the FSM as a Mealy Machine - what would be a more general case, but could make the implementation less modular if it is made based on this idea - it is chosen to isolate those outputs from the FSM. 
@@ -447,6 +438,101 @@ As described, the switching circuit is outside the FSM(described on `CU_main_dec
 
 Another important thing to mention is that it can be analyzed that there are many dont-care terms on the truth table - this indicates that many parts of the processor are not being used on many states, meaning that multiple states could easily be processed simultanously. That is, this feature of dont-care terms suggests that the processor's speed would improve a lot with an eventual future pipelining implementation.
 
+
+
+### Table of States
+With all input variables of the control unit defined, the following table of states describe how each state should transition according to the inputs:
+<table align="center">
+    <tr>
+        <th style="text-align: center">Current State</th>
+        <th style="text-align: center">OP Field</th>
+        <th style="text-align: center">Func Field</th>
+        <th style="text-align: center">Next State</th>
+    </tr>
+    <tr>
+        <td style="text-align: center">Fetch</td>
+        <td style="text-align: center">dd</td>
+        <td style="text-align: center">ddd</td>
+        <td style="text-align: center">Decode</td>
+    </tr>
+    <tr>
+        <td style="text-align: center" rowspan = "4">Decode</td>
+        <td style="text-align: center">00</td>
+        <td style="text-align: center">ddd</td>
+        <td style="text-align: center">ExecuteR</td>
+    </tr>
+    <tr>
+        <td style="text-align: center">01</td>
+        <td style="text-align: center">ddd</td>
+        <td style="text-align: center">ALUWB</td>
+    </tr>
+    <tr>
+        <td style="text-align: center">10</td>
+        <td style="text-align: center">ddd</td>
+        <td style="text-align: center">MemAdr</td>
+    </tr>
+    <tr>
+        <td style="text-align: center">11</td>
+        <td style="text-align: center">ddd</td>
+        <td style="text-align: center"> BNEQZ</td>
+    </tr>
+    <tr>
+        <td style="text-align: center" rowspan = "2" > MemAdr</td>
+        <td style="text-align: center">10</td>
+        <td style="text-align: center">000</td>
+        <td style="text-align: center">MemRead</td>
+    </tr>
+    <tr>
+        <td style="text-align: center">10</td>
+        <td style="text-align: center">001</td>
+        <td style="text-align: center"> MemWrite</td>
+    </tr>
+    <tr>
+        <td style="text-align: center"> MemRead</td>
+        <td style="text-align: center">dd</td>
+        <td style="text-align: center">ddd</td>
+        <td style="text-align: center"> MemWB</td>
+    </tr>
+    <tr>
+        <td style="text-align: center">MemWB</td>
+        <td style="text-align: center">dd</td>
+        <td style="text-align: center">ddd</td>
+        <td style="text-align: center"> Fetch</td>
+    </tr>
+    <tr>
+        <td style="text-align: center">Mem Write</td>
+        <td style="text-align: center">dd</td>
+        <td style="text-align: center">ddd</td>
+        <td style="text-align: center"> Fetch</td>
+    </tr>
+    <tr>
+        <td style="text-align: center"> ExecuteR</td>
+        <td style="text-align: center">dd</td>
+        <td style="text-align: center">ddd</td>
+        <td style="text-align: center">ALUWB</td>
+    </tr>
+    <tr>
+        <td style="text-align: center">ALUWB</td>
+        <td style="text-align: center">dd</td>
+        <td style="text-align: center">ddd</td>
+        <td style="text-align: center">Fetch</td>
+    </tr>
+    <tr>
+        <td style="text-align: center">ExecuteI</td>
+        <td style="text-align: center">dd</td>
+        <td style="text-align: center">ddd</td>
+        <td style="text-align: center">ALUWB</td>
+    </tr>
+    <tr>
+        <td style="text-align: center">BNEQZ</td>
+        <td style="text-align: center">dd</td>
+        <td style="text-align: center">ddd</td>
+        <td style="text-align: center"> Fetch</td>
+    </tr>
+</table>
+12. Table of States(describing the states transition) of the control unit
+
+
 ### Diagram
 ```mermaid
 flowchart TB
@@ -460,6 +546,7 @@ Decode -->|"op = 00 (CRm)"| ExecuteR((ExecuteR <br> ALUSrcA = 10 <br> ALUSrcB = 
 
 Decode -->|"op = 01 (CIm)"| ExecuteI((ExecuteI <br> ALUSrcA = 10 <br> ALUSrcB = 01 <br> ALUControl = funct3))
 
+
 Decode -->|"op = 11 (CBm)"| BNEQZ((BNEQZ <br> ALUSrcA = 01 <br> ALUSrcB = 01 <br> ResultSrc = 10 <br> ALUControl = 000 <br> Branch))
 
 MemAdr --> |"funct3 = 000 (CLm)"|MemRead((MemRead <br> ResultSrc = 00 <br> AdrSrc = 1))
@@ -471,16 +558,21 @@ MemRead --> MemWB((MemWB <br> ResultSrc = 01 <br> RegWrite))
 ExecuteR & ExecuteI --> ALUWB((ALUWB <br> ResultSrc = 00 <br> RegWrite))
 
 MemWB & MemWrite & ALUWB & BNEQZ --> Fetch
-
-
-
-
-
-
-
-
-
-
 ```
-## Overall comments
+13. Flowchart of the FSM
+
+There are some important things to mention about the diagram that describes the FSM:
+* On the diagram, the 1-bit signals are 1 where they are mentioned or 0 where they are excluded, while the signals with more bits are always represented with their according value
+* The state transitions are all well-defined in terms of inputs - but there can be invalid inputs which are dealt with by maintaning the previous state. That is, the default case if the inputs do not match any specified transition is to maintain the state. This is chosen as a design option to minimize the transition of states, minimizing the switching of signals and, thus, the heat emission on an integrated circuit. Be noted that no testbenching or quantitive analysis was made for this design option, just followed a convention.
+* The state-flow always starts on Fetch after a reset
+
+## Immediate module
+Apart from the main control unit, there is a module called Immediate module that operates parallel to the FSM parsing the immediates form the instructions and providing it correctly  according to the instruciton format. This module is described here on Control Unit section since they were implemented together(even on the same dev branch) because of their shared role of parsing.
+
+Basically, it receives the instruction and a 2-bit signal that comes from the FSM and indicates the immediate format of the instruction format. On the instruction formats description, it can be seen that the immediate varies from size, possibly having 8 or 11 bits. Additionally, the immediates should be extended to fit the 16-bit bus to the ALU. This extensions can be done in two ways: the instructions involving immediates to be operated on ALU are signal-extended, while the instructions involving adress operations on ALU are zero-extended.
+
+Because of this, the immediate module control signal(`ImmSrc`) is 2-bits wide, the first bit meaning its size and the second one meaning which extension should be performed. The following table describes
+
+## Code organization and implementation
+
 
