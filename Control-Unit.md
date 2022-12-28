@@ -597,9 +597,31 @@ The  Quartus® State Machine Editor can change the values of states to different
 So, basically, the states are defined as:
 ```
 parameter fetch = 4'b0000
-parameter fetch = 4'b0000
-parameter fetch = 4'b0000
+parameter decode = 4'b0001
+parameter memadr = 4'b0010
+parameter memread = 4'b0011
+parameter memwb = 4'b0100
+parameter memwrite = 4'b0101
+parameter executer = 4'b0110
+parameter aluwb = 4'b0111
+parameter executei = 4'b1000
+parameter bneq = 4'b1001
 ```
+
+### Code modularization
+
+The files that contain the control unit code are modularized as follows:
+
+ `control_unit.v` is the top control unit module - meaning it calls the other ones. Basically, it calls a decoder called the main decoder that sets most of the outputs (`CU_main_decoder.v`), another module that updates the state(`CU_sequential.v`), another decoder that sets the ALU outputs(`alu_decoder.v`), apart from the switching circuit that defines `pc_write` that was explained above.
+
+So, basically, `CU_main_decoder.v` implements the FSM truth table(apart from `ALUControl`), while `CU_sequential` implements the FSM table of states. As said earlier, `alu_decoder.v` sets only the `ALUControl` signal. Inside the decoders, there are only case statements(that work inside always blocks for checking positive edge of clock) that are really simple and do nothing apart from the tables described throughout this text. On the case statement, it is possible to visualize the Moore Machine properties described: the `case` from `CU_main_decoder.v` depend only upon the state, while the one from `alu_decoder.v` depend on the input `funct3`. The only specific note is that on `CU_main_decoder.v`, as there were too many ouputs, to make the code briefer, they were all atributed to a `buffer_out` reg that is 13-bit wide and matches the outputs accordingly.
+
+All of this is implemented on `control_unit.v` inside an always block that basically implements the clockcycle and the reset(the code snippet is `always @(posedge clock or posedge reset) begin ... end`). Before this always block, other registers are declared simply to parse the instruction into `op` and `func3` fields.
+
+The immediate module follows a similar modularization, with `CU_immediate_extension.v` being the top most module, that may call `N_to_16_sig_extend.v` or `N_to_16_zero_extend.v` depending on the `imm_src` signal inside the case statement(in this case, the always block has `instruction` inside, meaning the immediate module is a switching circuit and does not depend on the `clk`). The `N_to_16_sig_extend.v` and `N_to_16_zero_extend.v`are not so trivial as the ones above, but they basically use Verilog syntax and parametrized modules to perform signal/zero extension from N bits(passed as parameter, used only for N=11 or N=8) to 16 bits.
+
+Besides, all the `case` statements have default to set the outputs to all 0 in case of invalid inputs.
+
 
 
 
