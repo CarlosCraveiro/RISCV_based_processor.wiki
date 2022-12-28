@@ -571,8 +571,35 @@ Apart from the main control unit, there is a module called Immediate module that
 
 Basically, it receives the instruction and a 2-bit signal that comes from the FSM and indicates the immediate format of the instruction format. On the instruction formats description, it can be seen that the immediate varies from size, possibly having 8 or 11 bits. Additionally, the immediates should be extended to fit the 16-bit bus to the ALU. This extensions can be done in two ways: the instructions involving immediates to be operated on ALU are signal-extended, while the instructions involving adress operations on ALU are zero-extended.
 
-Because of this, the immediate module control signal(`ImmSrc`) is 2-bits wide, the first bit meaning its size and the second one meaning which extension should be performed. The following table describes
+Because of this, the immediate module control signal(`ImmSrc`) is 2-bits wide, the first bit meaning its size and the second one meaning which extension should be performed. The following table describes the control signal of immediate extension:
+
+| `ImmSrc` | Size of immediate | Extension to be performed | Instruction Format | FSM State that uses it |
+|:---:|:---:|:---:|:---:|:---:|
+| 00 | 8 bits | Signal Extension | CIm | ExecuteI|
+|01 | 8 bits | Zero Extension | CLm or CSm |MemAdr |
+|10| 11 bits | Signal Extension | - | - |
+|11| 11 bits | Zero Extension | CBm | BNEZ |
+14. Table that describres `ImmSrc` control of the immediate module
+
+As the signal extension on a 11 bit immediate (`ImmSrc` = 10) case should never happen in the conceived FSM, it is not written onto code and the default case is defined as setting the immediate as a 16-bit 0 value. 
 
 ## Code organization and implementation
+### States as parameters
+Firstly, one important feature added to the Verilog code is the description of the states as parameters. For example, the state Fetch is defined as follows:
+```
+parameter fetch = 4'b0000
+```
+
+This representation not only improves code legibility, but also allows the developers to use a special feature of Intel® Quartus® software, which is used for loading the hardware description in Verilog onto an Altera FPGA kit(which is the brand that the developers have acess on the laboratory). 
+
+The  Quartus® State Machine Editor can change the values of states to different sequences(not only binary sequence 0000,0001,0010... but, for example, the Gray sequence 000,001,011...). This allows the developers to test not only on the hardcoded default case of binary sequence, but also another sequences. The sequence in which the states are declared may affect how the synthesis tool synthesizes the circuit onto the FPGA - affecting the number of logic cells, for example.
+
+So, basically, the states are defined as:
+```
+parameter fetch = 4'b0000
+parameter fetch = 4'b0000
+parameter fetch = 4'b0000
+```
+
 
 
