@@ -1,0 +1,24 @@
+The so called Golden Top module is the project's main module, which instantiates all the other described modules and wraps them up on a single project. This section will firstly describe the conceived processor and later discuss the code implementation.
+
+# Processor Organization
+
+The processor's organization can be sumarized on the following schematic:
+
+![esquematico_RISCVprocessor](https://user-images.githubusercontent.com/86900023/210291512-8fb200d6-1bef-40a7-88a7-0ff7968d43fe.PNG)
+1. Schematic of the entire processor. Source: Adapted from e Digital Design and Computer Architecture - RISC-V Edition (Sarah Harris and David Harris)
+
+The above schematic is a modified version of the schematic found on the referenced book and consists on an adapted version of a multi-cycle RISC-V architecture. The identified modules are:
+
+* Control Unit: it's based on a Finite State Machine(FSM) that sends all control signal to the other modules. Its description can be found on the Control Unit page.
+* Arithmetical Logic Unit(ALU): perfomes all the implemented arithmetical operation on hardware. Its description can be found on the ALU page
+* Register File: It's a bank of registers that holds data for the processor("closer" than the memory) and can be operated on via the instructions. Its description can be found on the Registers and Register Bank page.
+* Other registers: There are some other registers distributed through the processor, such as the Program Counter, that have a specific role and cannot be directly acessed via instructions. Their description can be foun on the Registers and Register Bank page
+* Instr/Data Memory: consists on the instruction or data memory acessed by the processor. It is not implemented here, since the internal memory from the FPGA kit is used(being so, it also does not have a documentation page on this wiki).
+* Extend: The extend module, called here immediate module, parses the different immediate options on the different possible instructions. Its description can be found along on the Control Unit page
+* Muxes: There are also some muxes distributed along the schematic, that choose between determinated signals to a same wire based on a control signal. It is not documented on a specific page because it is not implemented by a specific module, but rather it's behaviour of choosing between signals is replicated on Verilog syntax.(Just for instance, a implementation of a MUX as module can be found inside ALU documentation, since it was chosen to implement the internal muxes of ALU like this. These external ones present on the Golden Top module are not implemented like this.)
+
+Being so, it is easy to see that the role of the Golden Top module is to instantiate and wire all the modules as specified on the schematic and provide debug features for the whole project. The signal's role on each module becomes clear once each description is well understood, so it will not be repeated here. For the modules that have no dedicated page description, the signals are pretty trivial: the memory has a input adress and output data, but also a clock signal and a write enable to distinguish between read and write; the muxes simply have a control signal, many input signals and a output signal. The notation for drawing modules of the schematic do not differ from the conventions of digital systems and computer architecture and should also be well understood.
+
+# Code implementation
+
+# Debug features
