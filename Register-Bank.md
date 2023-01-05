@@ -29,4 +29,16 @@ The next section describes this interface and provides implementation details.
 
 The adopted approach consists on a bank composed by 16 registers with 16 bit word size each. They are accessed... 
 
+| Size (bits) | Input/Output | Terminal name | Terminal Description   |
+| :---------: | :----------: | :-----------: | :--------------------- |
+| 16          | Input        | WD3           | Data Input             |
+| 16          | Output       | RD1           | Data Output 1          |
+| 16          | Output       | RD2           | Data Output 2          |
+| 4           | Input        | A1            | Data Output Selector 1 |
+| 4           | Input        | A2            | Data Output Selector 2 |
+| 4           | Input        | A3            | Data Input Selector    |
+| 1           | Input        | CLK           | Clock                  |
+| 1           | Input        | WE3           | Write Enable           |
+
+
 <!-- Explains the registers in RV16Cm Architecture -->
