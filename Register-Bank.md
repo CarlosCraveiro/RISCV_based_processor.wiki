@@ -19,6 +19,8 @@ The registers commonly have the following terminals:
 | 1           | Input        | Set/Reset     |
 | 1           | Input        | Clock Enable  |
 
+`Table 01 - General register terminal description.`
+
 In an architecture, registers exist into two distinct classes: data registers, used by ISA (Instruction Set Architecture) and visible to the programmer, and auxiliary registers, primal for the correct functioning of the architecture but invisible to the programmer.
 
 The register bank consists of a collection of data registers grouped together forming a bank that can be accessed through a defined terminal interface.
@@ -40,4 +42,10 @@ The adopted approach consists of a bank composed of 16 registers with words of 1
 | 1           | Input        | CLK           | Clock                  |
 | 1           | Input        | WE3           | Write Enable           |
 
+`Table 02 -  RV16Cm's register bank terminal description.`
+
 Each of the data buses (RD1, RD2, and WD3) is related to a corresponding selector (A1, A2, A3) that works with a decoder to "select" the corresponding register and make it available for reading (A1 and A2) or write operations (A3).
+
+To perform a write operation to a specific register, you select it using the selector (A3) and then encode the desired data on the WD3 bus. Then, you enable the terminal WE3 and wait for the next clock transition. To finish the operation, disable the WE3 terminal.
+
+Furthermore, the RD1 and RD2 buses work separately and asynchronously, and the zeroth register is always zero, following the RISC-V specification.
