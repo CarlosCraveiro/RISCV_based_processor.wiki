@@ -27,7 +27,7 @@ The next section describes this interface and provides implementation details.
 
 ## RV16Cm's register bank specification
 
-The adopted approach consists on a bank composed by 16 registers with 16 bit word size each. They are accessed... 
+The adopted approach consists of a bank composed of 16 registers with words of 16 bits each. The table and the section below detail the adopted interface for the bank:
 
 | Size (bits) | Input/Output | Terminal name | Terminal Description   |
 | :---------: | :----------: | :-----------: | :--------------------- |
@@ -40,5 +40,4 @@ The adopted approach consists on a bank composed by 16 registers with 16 bit wor
 | 1           | Input        | CLK           | Clock                  |
 | 1           | Input        | WE3           | Write Enable           |
 
-
-<!-- Explains the registers in RV16Cm Architecture -->
+Each of the data buses (RD1, RD2, and WD3) is related to a corresponding selector (A1, A2, A3) that works with a decoder to "select" the corresponding register and make it available for reading (A1 and A2) or write operations (A3).
