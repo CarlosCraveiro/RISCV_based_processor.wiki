@@ -27,4 +27,6 @@ The next section describes this interface and provides implementation details.
 
 ## RV16Cm's register bank specification
 
+The adopted approach consists on a bank composed by 16 registers with 16 bit word size each. They are accessed... 
+
 <!-- Explains the registers in RV16Cm Architecture -->
