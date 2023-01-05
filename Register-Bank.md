@@ -16,7 +16,7 @@ The registers commonly have the following terminals:
 | 1           | Input        | Set/Reset     |
 | 1           | Input        | Clock Enable  |
 
-<!-- Describes the classification of registers in one architecture -->
+In an architecture, registers exists into two distinct classes: data registers, used by ISA and visible to the programmer, and auxiliary registers, primal for the correct functioning of the architecture but invisible to the programmer.
 
 <!-- Describes the grouping forming a bank -->
 ## RV16Cm
