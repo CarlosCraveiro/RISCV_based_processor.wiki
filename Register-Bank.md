@@ -6,7 +6,7 @@ The following sections present the main concepts about registers and a descripti
 
 Registers are sequential circuits composed of Flip-Flops, and within the context of computer organization, they occupy the memory hierarchy's highest level.
 
-One of its main characteristics is volatility, so the stored data are lost when its energy supply is interrupted. Therefore, its core function is simple: store a word of "N" bits for a certain period.
+One of its main characteristics is volatility, so the stored data is lost when its energy supply is interrupted. Therefore, its core function is simple: store a word of "N" bits for a certain period.
 
 ## General overview
 
