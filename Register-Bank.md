@@ -49,3 +49,6 @@ Each of the data buses (RD1, RD2, and WD3) is related to a corresponding selecto
 To perform a write operation to a specific register, you select it using the selector (A3) and then encode the desired data on the WD3 bus. Then, you enable the terminal WE3 and wait for the next clock transition. To finish the operation, disable the WE3 terminal.
 
 Furthermore, the RD1 and RD2 buses work separately and asynchronously, and the zeroth register is always zero, following the RISC-V specification.
+
+## Code organization and implementation
+TODO
