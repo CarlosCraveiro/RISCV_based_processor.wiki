@@ -51,4 +51,21 @@ To perform a write operation to a specific register, you select it using the sel
 Furthermore, the RD1 and RD2 buses work separately and asynchronously, and the zeroth register is always zero, following the RISC-V specification.
 
 ## Code organization and implementation
-TODO
+The Register Bank's top module is located in the `register_bank.v` file and its interface is shown bellow:
+
+```verilog
+module RegBank
+#(parameter WIDTH = 4, SIZE = 3)
+(
+ input                  clk,
+ input                  we3,
+ input [SIZE-1:0]       A1,
+ input [SIZE-1:0]       A2,
+ input [SIZE-1:0]       A3,
+ input [WIDTH-1:0]      WD3,
+ output [WIDTH-1:0] RD1,
+ output [WIDTH-1:0] RD2
+);
+```
+
+As seen from the interface, its design is flexible for different bus sizes and for the number of internal registers. Both parameters are defined only in the top module of the project, known as `Golden Top` module.
