@@ -7,6 +7,7 @@ The purpose of this wiki is to externally document the project, giving insights 
 The RISCV_based_processor project is a processor written on Verilog, a hardware description language, and tested on a Field Programmable Gate Array(FPGA). It was developed by a group of brazilian students from EESC - USP (University of Sao Paulo - Brazil) during the course of 1 semester for the modules of SEL0606 - Laboratory of Digital Systems and SSC0902 - Computer Organization and Architecture. The names involved in the project are:
 * Enzo Serrano Conti (git: enzoconti, e-mail: enzo.conti@@@usp.br)
 * Carlos Craveiro (git: CarlosCraveiro)
+* Matheus Cirillo (git: cirillom)
 * Matheus Violaro Bellini (git: MatheusVBellini)
 * Prof. Dr. Maximilliam Luppe
 
