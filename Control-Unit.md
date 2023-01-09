@@ -139,7 +139,7 @@ This sub-section is used to describe the memory adresses that are acessed by the
 
 $$LSWAddr = (2^{8} - 1)_d = (255)_d = (00FF)_h$$
 
-$$BAddr = (2^11 - 1)_d = (2047)_d = (07FF)_h$$
+$$BAddr = (2^{11} - 1)_d = (2047)_d = (07FF)_h$$
 
 Where LSWAddr and BAddr correspond to the largest adress that the load/store and branch instructions can acess, respectively.
 This is a limitation due to the choice to acess adresses only with absolute values - because of this, the whole adress must fit onto the instruction and, with a reduced instruction of 16 bits, fewer adresses are acessible.
