@@ -23,10 +23,42 @@ Being so, it is easy to see that the role of the Golden Top module is to instant
 The notation for the drawn modules on the schematic do not differ from the conventions of digital systems and computer architecture and should also be well understood.
 
 # Code organization and description
-The file DE10_Lite_Golden_Top.v contains the "Golden Top" top module. The module will be present in the bellow section:
+The file `DE10_Lite_Golden_Top.v` contains the "Golden Top" top module.
 
-- Wires and intern registers declaration
-- Finite State Machine (Control Unit) declaration
+The module's organization is described bellow:
+
+After module's header declaration, the wires and intern registers are declared
+
+```verilog
+	wire clk;
+	wire reset;
+	wire clkn;
+	wire [25:0] clk_cnt;
+	
+	wire [3:0] num_state;
+
+	//Internal signals
+	reg [15:0] PC;
+	wire [15:0] Adr;
+	reg [15:0] Instr;
+	...
+```
+
+Then the Finite State Machine - the Control Unit - is declared
+```verilog
+//Unit Control
+	control_unit FSM0
+	(
+			//Entradas
+			.clk(clk), 
+			.reset(reset),
+			.zero_flag(Zero),
+			.instruction(Instr),
+			// Saidas
+			.pc_write(PCWrite),
+			...
+```
+
 - Program Counter register behavior definition
 - Definition of the Memory Address source selection 
 - Program/Data Memory (RAM) declaration
