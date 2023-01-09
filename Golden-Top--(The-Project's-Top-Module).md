@@ -71,11 +71,31 @@ begin
 		PC <= 0;
 	else if (PCWrite) 
 		PC <= Result;
-	end
+end
+...
+```
+and the definition of the Memory Address source selection
+```verilog
+...
+//Memory Address source selection
+assign Adr = AdrSrc ? Result : PC;
 ...
 ```
 
-- Definition of the Memory Address source selection 
+To implement the Program/Data Memory - the System's RAM - a `.mif` file was used to describe the initial state of the RAM after programming the FPGA. So, the module declaration on the golden top follows:
+```verilog
+...
+//Program/Data Memory
+DE10_LITE_Memory Memory0(
+	.address({1'b0, Adr[10:1]}),
+	.clock(clkn),
+	.data(WriteData),
+	.wren(MemWrite),
+	.q(ReadData)
+);
+...
+```
+
 - Program/Data Memory (RAM) declaration
 - Instruction register behavior definition
 - Data register behavior definition
