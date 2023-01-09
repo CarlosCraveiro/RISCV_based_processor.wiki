@@ -22,6 +22,19 @@ Being so, it is easy to see that the role of the Golden Top module is to instant
 
 The notation for the drawn modules on the schematic do not differ from the conventions of digital systems and computer architecture and should also be well understood.
 
-# Code implementation
+# Code organization and description
+The file DE10_Lite_Golden_Top.v contains the "Golden Top" top module. The module will be present in the bellow section:
 
-# Debug features
+- Wires and intern registers declaration
+- Finite State Machine (Control Unit) declaration
+- Program Counter register behavior definition
+- Definition of the Memory Address source selection 
+- Program/Data Memory (RAM) declaration
+- Instruction register behavior definition
+- Data register behavior definition
+- Register Bank declaration
+- Immediate handler declaration and definition
+- ALU declaration and Input/Output selection behavior definition
+- System Counter declaration
+- Debug features as VGA and LCD display support, showing registers and system status
+## Debug features
