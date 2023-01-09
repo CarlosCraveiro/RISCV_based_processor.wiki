@@ -30,36 +30,51 @@ The module's organization is described bellow:
 After module's header declaration, the wires and intern registers are declared
 
 ```verilog
-	wire clk;
-	wire reset;
-	wire clkn;
-	wire [25:0] clk_cnt;
-	
-	wire [3:0] num_state;
+...
+wire clk;
+wire reset;
+wire clkn;
+wire [25:0] clk_cnt;
 
-	//Internal signals
-	reg [15:0] PC;
-	wire [15:0] Adr;
-	reg [15:0] Instr;
-	...
+wire [3:0] num_state;
+
+//Internal signals
+reg [15:0] PC;
+wire [15:0] Adr;
+reg [15:0] Instr;
+...
 ```
 
 Then the Finite State Machine - the Control Unit - is declared
 ```verilog
+...
 //Unit Control
-	control_unit FSM0
-	(
-			//Entradas
-			.clk(clk), 
-			.reset(reset),
-			.zero_flag(Zero),
-			.instruction(Instr),
-			// Saidas
-			.pc_write(PCWrite),
-			...
+control_unit FSM0
+(
+	// Inputs
+	.clk(clk), 
+	.reset(reset),
+	.zero_flag(Zero),
+	.instruction(Instr),
+	// Outputs
+	.pc_write(PCWrite),
+	...
+...
+```
+Followed by the program counter behavior definition
+```verilog
+...
+//PC Register
+always @ (posedge clk or posedge reset)
+begin
+	if (reset)
+		PC <= 0;
+	else if (PCWrite) 
+		PC <= Result;
+	end
+...
 ```
 
-- Program Counter register behavior definition
 - Definition of the Memory Address source selection 
 - Program/Data Memory (RAM) declaration
 - Instruction register behavior definition
