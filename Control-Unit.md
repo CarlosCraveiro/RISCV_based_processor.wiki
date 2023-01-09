@@ -434,7 +434,7 @@ So, basically, the `ALUControl` output comes from a separate decoder that uses t
 pc_write = pc_update or (~zero_flag and (curr_state == `BNEZ));
 ```
 
-As described, the switching circuit is outside the FSM(described on `CU_main_decoder.v`) and put in directly in the control unit, and it does not use a branch signal, only the `curr_state` signal. It is also important to note that this snippet is taken from inside an always block, which on the Verilog sintax guarantees that is executed only on the positive edge of the clock signal.
+As described, the switching circuit is outside the FSM(described on `CU_main_decoder.v`) and put in directly in the control unit, and it does not use a branch signal, only the `curr_state` signal.
 
 Another important thing to mention is that it can be analyzed that there are many dont-care terms on the truth table - this indicates that many parts of the processor are not being used on many states, meaning that multiple states could easily be processed simultanously. That is, this feature of dont-care terms suggests that the processor's speed would improve a lot with an eventual future pipelining implementation.
 
@@ -616,7 +616,19 @@ The files that contain the control unit code are modularized as follows:
 
 So, basically, `CU_main_decoder.v` implements the FSM truth table(apart from `ALUControl`), while `CU_sequential` implements the FSM table of states. As said earlier, `alu_decoder.v` sets only the `ALUControl` signal. Inside the decoders, there are only case statements(that work inside always blocks for checking positive edge of clock) that are really simple and do nothing apart from the tables described throughout this text. On the case statement, it is possible to visualize the Moore Machine properties described: the `case` from `CU_main_decoder.v` depend only upon the state, while the one from `alu_decoder.v` depend on the input `funct3`. The only specific note is that on `CU_main_decoder.v`, as there were too many ouputs, to make the code briefer, they were all atributed to a `buffer_out` reg that is 13-bit wide and matches the outputs accordingly.
 
-All of this is implemented on `control_unit.v` inside an always block that basically implements the clockcycle and the reset(the code snippet is `always @(posedge clock or posedge reset) begin ... end`). Before this always block, other registers are declared simply to parse the instruction into `op` and `func3` fields.
+
+So, basically, `control_unit.v` has some instantiations to wire the decoders all up, and the state is updated inside an always block that gives the sequential behaviour due to clock cycle and also implements a synchronous reset. The code snippet for the always block is only:
+```
+always @(posedge clk) begin
+	    // updates the state
+		if (reset == 1'b1) curr_state = fetch;
+		else curr_state = next_state;    
+	end
+```
+being `next_state` a wire connected to the CU_sequential instance's output.
+
+
+Before the instantiations, other regs are defined simply to parse the instruction to `funct3` and `op` fields.
 
 The immediate module follows a similar modularization, with `CU_immediate_extension.v` being the top most module, that may call `N_to_16_sig_extend.v` or `N_to_16_zero_extend.v` depending on the `imm_src` signal inside the case statement(in this case, the always block has `instruction` inside, meaning the immediate module is a switching circuit and does not depend on the `clk`). The `N_to_16_sig_extend.v` and `N_to_16_zero_extend.v`are not so trivial as the ones above, but they basically use Verilog syntax and parametrized modules to perform signal/zero extension from N bits(passed as parameter, used only for N=11 or N=8) to 16 bits.
 
