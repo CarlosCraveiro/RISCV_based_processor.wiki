@@ -108,12 +108,13 @@ end
 ```
 
 ```verilog
-	//Data Register
-	always @ (clk)
-	begin
-			Data <= ReadData;
-
-	end
+...
+//Data Register
+always @ (clk)
+begin
+	Data <= ReadData;
+end
+...
 ```
 ```verilog
 ...
@@ -129,6 +130,71 @@ RegBank #(.WIDTH(16),.SIZE(3)) RegBank0(
 	.RD2(RD2)
 );
 ...
+```
+
+```verilog
+...
+//Imm source selection
+assign ImmExt = (ImmSrc == 2'b00) ? 
+	{
+		{
+			Imm8U[4], Imm8U[4], Imm8U[4], Imm8U[4], 
+			Imm8U[4], Imm8U[4], Imm8U[4], Imm8U[4]
+		}
+		, Imm8U
+		, Imm8D
+	} :	// Signal extended
+...
+```
+
+```verilog
+...
+//Reg Data
+always @ (posedge clk)
+begin
+	WriteData <= RD1;
+	B <= RD2;
+end
+...
+```
+
+```verilog
+//ALU A source selection
+assign SrcA =	(ALUSrcA == 2'b00) ? PC :
+		(ALUSrcA == 2'b01) ? 16'b0 :
+		(ALUSrcA == 2'b10) ? WriteData :
+		16'b0;
+...	
+ALU #(.WIDTH(16)) ALU0
+(
+	//Entradas
+	.SrcA(SrcA),
+	.SrcB(SrcB),
+	.ALUControl(ALUControl),
+	//Saidas
+	.ALUResult(ALUResult),
+	.zero(Zero)
+);
+...
+```
+
+```verilog
+...
+DE10_LITE_counter #(.WIDTH(26)) CNT0
+(
+	.clk(MAX10_CLK1_50),
+	.clr(1'b0),	//Free running
+	.q(clk_cnt)
+);
+...
+```
+
+```verilog
+DE10_LITE_decod display1
+	(
+		PC[3], PC[2], PC[1], PC[0],
+		HEX1[0], HEX1[1], HEX1[2], HEX1[3], HEX1[4], 						HEX1[5], HEX1[6]//, //HEX1(7)
+);
 ```
 - Program/Data Memory (RAM) declaration
 - Instruction register behavior definition
