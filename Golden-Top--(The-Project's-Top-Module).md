@@ -27,7 +27,7 @@ The file `DE10_Lite_Golden_Top.v` contains the "Golden Top" top module.
 
 The module's organization is described bellow:
 
-After module's header declaration, the wires and intern registers are declared
+After module's header declaration, the wires and intern registers are declared.
 
 ```verilog
 ...
@@ -74,7 +74,7 @@ begin
 end
 ...
 ```
-and the definition of the Memory Address source selection
+and the definition of the Memory Address source selection.
 ```verilog
 ...
 //Memory Address source selection
@@ -95,7 +95,10 @@ DE10_LITE_Memory Memory0(
 );
 ...
 ```
-Instruction register behavior definition
+The Instruction Register and Data Register behavior definition follows the previous definition:
+
+- Instruction register (IR)
+
 ```verilog
 ...
 //IR Register
@@ -106,7 +109,9 @@ begin
 end
 ...
 ```
-Data register behavior definition
+
+- Data register
+
 ```verilog
 ...
 //Data Register
@@ -116,7 +121,9 @@ begin
 end
 ...
 ```
+
 Register Bank declaration
+
 ```verilog
 ...
 //Register Bank
@@ -132,7 +139,9 @@ RegBank #(.WIDTH(16),.SIZE(3)) RegBank0(
 );
 ...
 ```
+
 Immediate handler declaration and definition
+
 ```verilog
 ...
 //Imm source selection
@@ -147,7 +156,9 @@ assign ImmExt = (ImmSrc == 2'b00) ?
 	} :	// Signal extended
 ...
 ```
-ALU declaration and Input/Output selection behavior definition
+
+Register Data section
+
 ```verilog
 ...
 //Reg Data
@@ -158,7 +169,7 @@ begin
 end
 ...
 ```
-
+Finally, the section of ALU, that means the declaration and the Input/Output selection behavior definition:
 ```verilog
 //ALU A source selection
 assign SrcA =	(ALUSrcA == 2'b00) ? PC :
@@ -178,7 +189,7 @@ ALU #(.WIDTH(16)) ALU0
 );
 ...
 ```
-System Counter declaration
+And then the System Counter declaration
 ```verilog
 ...
 DE10_LITE_counter #(.WIDTH(26)) CNT0
@@ -190,7 +201,7 @@ DE10_LITE_counter #(.WIDTH(26)) CNT0
 ...
 ```
 ## Debug features
-Debug features as VGA and seven segment display support, showing registers and system status
+Additionally, the project has Debug features such as VGA and seven segment display support, showing registers and system status. Specifically, the VGA displays full information of the CPU status: flags' state, registers current data, current state of the control unit and etc.
 ```verilog
 ...
 DE10_LITE_decod display1
