@@ -95,7 +95,7 @@ DE10_LITE_Memory Memory0(
 );
 ...
 ```
-
+Instruction register behavior definition
 ```verilog
 ...
 //IR Register
@@ -106,7 +106,7 @@ begin
 end
 ...
 ```
-
+Data register behavior definition
 ```verilog
 ...
 //Data Register
@@ -116,6 +116,7 @@ begin
 end
 ...
 ```
+Register Bank declaration
 ```verilog
 ...
 //Register Bank
@@ -131,7 +132,7 @@ RegBank #(.WIDTH(16),.SIZE(3)) RegBank0(
 );
 ...
 ```
-
+Immediate handler declaration and definition
 ```verilog
 ...
 //Imm source selection
@@ -146,7 +147,7 @@ assign ImmExt = (ImmSrc == 2'b00) ?
 	} :	// Signal extended
 ...
 ```
-
+ALU declaration and Input/Output selection behavior definition
 ```verilog
 ...
 //Reg Data
@@ -177,7 +178,7 @@ ALU #(.WIDTH(16)) ALU0
 );
 ...
 ```
-
+System Counter declaration
 ```verilog
 ...
 DE10_LITE_counter #(.WIDTH(26)) CNT0
@@ -188,7 +189,8 @@ DE10_LITE_counter #(.WIDTH(26)) CNT0
 );
 ...
 ```
-
+## Debug features
+Debug features as VGA and seven segment display support, showing registers and system status
 ```verilog
 ...
 DE10_LITE_decod display1
@@ -206,12 +208,3 @@ DE10_LITE_VGA_Generator VGA0
         .VGA_R(VGA_R),
 ...
 ```
-- Program/Data Memory (RAM) declaration
-- Instruction register behavior definition
-- Data register behavior definition
-- Register Bank declaration
-- Immediate handler declaration and definition
-- ALU declaration and Input/Output selection behavior definition
-- System Counter declaration
-- Debug features as VGA and LCD display support, showing registers and system status
-## Debug features
