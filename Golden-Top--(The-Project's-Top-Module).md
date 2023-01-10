@@ -190,11 +190,21 @@ DE10_LITE_counter #(.WIDTH(26)) CNT0
 ```
 
 ```verilog
+...
 DE10_LITE_decod display1
-	(
-		PC[3], PC[2], PC[1], PC[0],
-		HEX1[0], HEX1[1], HEX1[2], HEX1[3], HEX1[4], 						HEX1[5], HEX1[6]//, //HEX1(7)
+(
+	PC[3], PC[2], PC[1], PC[0],
+	HEX1[0], HEX1[1], HEX1[2], HEX1[3], HEX1[4], 
+	HEX1[5], HEX1[6]//, //HEX1(7)
 );
+...
+DE10_LITE_VGA_Generator VGA0
+(
+	.MAX10_CLK1_50(MAX10_CLK1_50),
+        .KEY(KEY),
+	.SW(SW),
+        .VGA_R(VGA_R),
+...
 ```
 - Program/Data Memory (RAM) declaration
 - Instruction register behavior definition
